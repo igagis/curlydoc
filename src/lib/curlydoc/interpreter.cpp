@@ -626,28 +626,28 @@ void interpreter::init_std_lib()
 {
 	const auto forest = tml::read_ext(R"qwertyuiop(
 		defs{
-			// check if the first element is a parameters element
+			# check if the first element is a parameters element
 			is_prm{asis{
-				if{ gt{ size{${@}} 0 } } // size > 0
-						and{ eq{ val{ at{0 ${@}} } prm} } // @[0].value == prm
-						and{ gt{ size{ args{ at{0 ${@}} }} 0} } // @[0].children.size > 0
+				if{ gt{ size{${@}} 0 } } # size > 0
+						and{ eq{ val{ at{0 ${@}} } prm} } # @[0].value == prm
+						and{ gt{ size{ args{ at{0 ${@}} }} 0} } # @[0].children.size > 0
 						then{
 							true
 						}
 			}}
 		}
 		defs{
-			// get parameters value
+			# get parameters value
 			get_prm{asis{
-				if{ is_prm{${@}} } // if there are parameters
+				if{ is_prm{${@}} } # if there are parameters
 				then{
 					args{at{0 ${@}}}
 				}
 			}}
 
-			// strip out parameters
+			# strip out parameters
 			no_prm{asis{
-				if{ is_prm{${@}} } // if there are parameters
+				if{ is_prm{${@}} } # if there are parameters
 				then{
 					slice{1 end ${@}}
 				}else{
@@ -655,7 +655,7 @@ void interpreter::init_std_lib()
 				}
 			}}
 
-			// define parameters if non-empty
+			# define parameters if non-empty
 			prm?{asis{
 				if{${@}}then{map{prm{ ${@} }}}
 			}}

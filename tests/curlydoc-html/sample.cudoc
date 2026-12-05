@@ -19,7 +19,7 @@ p{
 	Some dq{more b{text} in quotes}, yes!
 }
 
-//br{1}
+#br{1}
 p{
 	So, cb{what do you} think?
 }

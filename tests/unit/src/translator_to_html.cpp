@@ -35,7 +35,7 @@ const tst::set set("traslator_to_html", [](tst::suite& suite){
 				tr.translate(in);
 
 				auto str = tr.ss.str();
-				tst::check(str == p.second, SL) << "str = " << str;
+				tst::check(str == p.second, [&](auto& o){o << "str = " << str;}, SL);
 			}
 		);
 	
@@ -65,7 +65,7 @@ const tst::set set("traslator_to_html", [](tst::suite& suite){
 				tr.translate(interpreter.eval(in));
 
 				auto str = tr.ss.str();
-				tst::check(str == p.second, SL) << "str = " << str;
+				tst::check(str == p.second, [&](auto& o){o << "str = " << str;}, SL);
 			}
 		);
 });
