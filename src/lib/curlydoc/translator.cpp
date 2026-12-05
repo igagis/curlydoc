@@ -41,7 +41,7 @@ const std::string list_item_tag = "li";
 translator::translator()
 {
 	this->add_tag("g", [this](bool space, auto& forest) {
-		ASSERT(!forest.empty())
+		utki::assert(!forest.empty(), SL);
 		this->report_space(space);
 		this->translate(forest);
 	});
@@ -51,7 +51,7 @@ translator::translator()
 	});
 
 	this->add_tag("dq", [this](bool space, auto& forest) {
-		ASSERT(!forest.empty())
+		utki::assert(!forest.empty(), SL);
 		this->report_space(space);
 		this->on_word(double_quote);
 		this->translate(forest);
@@ -59,7 +59,7 @@ translator::translator()
 	});
 
 	this->add_tag("cb", [this](bool space, auto& forest) {
-		ASSERT(!forest.empty())
+		utki::assert(!forest.empty(), SL);
 		this->report_space(space);
 		this->on_word(curly_brace_open);
 		this->translate(forest);
@@ -155,7 +155,7 @@ void translator::add_tag(const std::string& tag, handler_type&& func)
 
 const std::string& translator::get_parent_tag() const noexcept
 {
-	ASSERT(!this->cur_tag.empty())
+	utki::assert(!this->cur_tag.empty(), SL);
 	for (auto i = std::next(this->cur_tag.rbegin()); i != this->cur_tag.rend(); ++i) {
 		if (!i->empty()) {
 			// std::cout << "ret = " << *i << '\n';
@@ -242,7 +242,7 @@ void translator::handle_image(const tml::forest_ext& forest)
 {
 	image_params params;
 
-	ASSERT(!forest.empty())
+	utki::assert(!forest.empty(), SL);
 	auto i = forest.begin();
 
 	if (is_parameters(*i)) {
@@ -297,7 +297,7 @@ translator::valign parse_valign(const std::string& str)
 
 void translator::handle_table(const tml::forest_ext& forest)
 {
-	ASSERT(!forest.empty())
+	utki::assert(!forest.empty(), SL);
 	auto i = forest.begin();
 
 	this->cur_table.emplace_back();
@@ -405,12 +405,12 @@ size_t translator::table_row::get_free_col_index(size_t span)
 
 void translator::table_row::set_occupied(size_t index, size_t span)
 {
-	ASSERT(index <= this->occupied_cols.size() - span)
+	utki::assert(index <= this->occupied_cols.size() - span, SL);
 	for (auto i = utki::next(this->occupied_cols.begin(), index);
 		 i != utki::next(this->occupied_cols.begin(), index + span);
 		 ++i)
 	{
-		ASSERT(!(*i))
+		utki::assert(!(*i), SL);
 		*i = true;
 	}
 	this->span += span;
@@ -418,7 +418,7 @@ void translator::table_row::set_occupied(size_t index, size_t span)
 
 void translator::table::push(cell&& c)
 {
-	ASSERT(this->cur_row <= this->rows.size())
+	utki::assert(this->cur_row <= this->rows.size(), SL);
 
 	if (this->cur_row == this->rows.size()) {
 		this->rows.emplace_back(this->num_cols);
@@ -427,22 +427,22 @@ void translator::table::push(cell&& c)
 	auto col_span = c.get_col_span();
 
 	{
-		ASSERT(this->cur_row < this->rows.size())
+		utki::assert(this->cur_row < this->rows.size(), SL);
 		auto& row = this->rows[this->cur_row];
 		c.col_index = row.get_free_col_index(col_span);
 	}
 
-	ASSERT(c.get_row_span() >= 1)
+	utki::assert(c.get_row_span() >= 1, SL);
 
 	for (size_t i = 0; i != c.get_row_span(); ++i) {
 		size_t index = i + this->cur_row;
-		ASSERT(index <= this->rows.size())
+		utki::assert(index <= this->rows.size(), SL);
 		if (index == this->rows.size()) {
 			this->rows.emplace_back(this->num_cols);
 		}
 
 		auto& row = this->rows[index];
-		ASSERT(col_span >= 1)
+		utki::assert(col_span >= 1, SL);
 		row.set_occupied(c.col_index, col_span);
 	}
 
@@ -458,14 +458,14 @@ void translator::table::push(cell&& c)
 	}
 
 	if (row.span == this->num_cols) {
-		ASSERT(row.is_full())
+		utki::assert(row.is_full(), SL);
 		++this->cur_row;
 	}
 }
 
 void translator::handle_cell(const tml::forest_ext& forest)
 {
-	ASSERT(this->cur_tag.size() >= 2)
+	utki::assert(this->cur_tag.size() >= 2, SL);
 
 	if (this->get_parent_tag() != table_tag) {
 		throw std::invalid_argument("'cell' tag is only allowed directly inside of 'table' tag");
@@ -473,7 +473,7 @@ void translator::handle_cell(const tml::forest_ext& forest)
 
 	cell c;
 
-	ASSERT(!forest.empty())
+	utki::assert(!forest.empty(), SL);
 	auto i = forest.begin();
 
 	if (is_parameters(*i)) {
@@ -500,7 +500,7 @@ void translator::handle_cell(const tml::forest_ext& forest)
 	c.begin = i;
 	c.end = forest.end();
 
-	ASSERT(!this->cur_table.empty())
+	utki::assert(!this->cur_table.empty(), SL);
 	this->cur_table.back().push(std::move(c));
 }
 
@@ -513,7 +513,7 @@ void translator::handle_list(const tml::forest_ext& forest)
 
 	auto& l = this->cur_list.back();
 
-	ASSERT(!forest.empty())
+	utki::assert(!forest.empty(), SL);
 	auto i = forest.begin();
 
 	if (is_parameters(*i)) {
@@ -534,13 +534,13 @@ void translator::handle_list(const tml::forest_ext& forest)
 
 void translator::handle_list_item(const tml::forest_ext& forest)
 {
-	ASSERT(this->cur_tag.size() >= 2)
+	utki::assert(this->cur_tag.size() >= 2, SL);
 
 	if (this->get_parent_tag() != list_tag) {
 		throw std::invalid_argument("'li' tag is only allowed directly inside of 'list' tag");
 	}
 
-	ASSERT(!this->cur_list.empty()) // since we have checked the parent tag is 'list'
+	utki::assert(!this->cur_list.empty(), SL); // since we have checked the parent tag is 'list'
 
 	this->cur_list.back().items.push_back(forest);
 }

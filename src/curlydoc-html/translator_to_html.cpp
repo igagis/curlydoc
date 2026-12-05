@@ -153,7 +153,7 @@ std::string to_string(translator::align a)
 		case translator::align::center:
 			return "center";
 		default:
-			ASSERT(false)
+			utki::assert(false, SL);
 			return {};
 	}
 }
@@ -170,7 +170,7 @@ std::string to_string(translator::valign a)
 		case translator::valign::center:
 			return "middle";
 		default:
-			ASSERT(false)
+			utki::assert(false, SL);
 			return {};
 	}
 }
@@ -180,9 +180,9 @@ void translator_to_html::on_table(const table& tbl, const tml::forest_ext& fores
 {
 	this->ss << '\n' << "<table width=\"100%\">";
 
-	ASSERT(tbl.weights.size() == tbl.num_cols)
-	ASSERT(tbl.aligns.size() == tbl.num_cols)
-	ASSERT(tbl.valigns.size() == tbl.num_cols)
+	utki::assert(tbl.weights.size() == tbl.num_cols, SL);
+	utki::assert(tbl.aligns.size() == tbl.num_cols, SL);
+	utki::assert(tbl.valigns.size() == tbl.num_cols, SL);
 
 	size_t total_weight = std::accumulate(tbl.weights.begin(), tbl.weights.end(), decltype(tbl.weights)::value_type(0));
 

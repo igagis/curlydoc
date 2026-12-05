@@ -52,7 +52,7 @@ void interpreter::add_function(const std::string& name, function_type&& func)
 void interpreter::add_repeater_function(const std::string& name)
 {
 	this->add_function(name, [this, name](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		tml::forest_ext ret;
@@ -88,7 +88,7 @@ interpreter::context::find_result interpreter::context::try_find(const std::stri
 		}
 		return {nullptr, *this};
 	}
-	ASSERT(this->prev)
+	utki::assert(this->prev, SL);
 	return {&i->second, *this->prev};
 }
 
@@ -117,14 +117,14 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	file(std::move(file))
 {
 	this->add_function("asis", [](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		return args;
 	});
 
 	this->add_function("map", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		tml::forest_ext ret;
@@ -137,7 +137,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("prm", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		tml::forest_ext ret;
@@ -151,7 +151,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("defs", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		auto& ctx = this->push_context();
@@ -167,10 +167,10 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("$", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
-		ASSERT(!this->context_stack.empty())
+		utki::assert(!this->context_stack.empty(), SL);
 
 		auto res = this->eval(args);
 
@@ -189,7 +189,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("for", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		auto iter_name = args[0].value.string;
@@ -208,7 +208,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 				// do not add in case name already exists
 				// NOLINTNEXTLINE(bugprone-empty-catch)
 			} catch (exception&) {
-				ASSERT(false)
+				utki::assert(false, SL);
 			}
 
 			auto output = this->eval(std::next(args.begin()), args.end());
@@ -220,7 +220,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("if", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		bool flag = [this, &args]() {
@@ -236,7 +236,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("then", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		auto& bs = this->if_flag_stack.back();
@@ -251,7 +251,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("else", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		auto& bs = this->if_flag_stack.back();
@@ -266,7 +266,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("and", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		{
@@ -288,7 +288,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("or", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		{
@@ -311,7 +311,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("not", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		if (this->eval(args).empty()) {
@@ -322,7 +322,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("eq", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		auto res = this->eval(args);
@@ -338,7 +338,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("gt", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		auto res = this->eval(args);
@@ -354,7 +354,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("include", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		if (!this->file) {
@@ -372,7 +372,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("size", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		// TODO: optimize for the case of size{${v}}, since variables are stored
@@ -384,7 +384,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("at", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		// TODO: optimize for the case of at{some_expr ${v}}, since variables are
@@ -414,7 +414,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("get", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		// TODO: optimize for the case of get{some_expr ${v}}, since variables are
@@ -440,7 +440,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("slice", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		// TODO: optimize for the case of slice{some_expr some_expr ${v}}, since
@@ -492,7 +492,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("is_word", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		auto res = this->eval(args);
@@ -504,7 +504,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("val", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		tml::forest_ext ret;
@@ -521,7 +521,7 @@ interpreter::interpreter(std::unique_ptr<fsif::file> file) :
 	});
 
 	this->add_function("children", [this](const tml::forest_ext& args) {
-		ASSERT(!args.empty()) // if there are no arguments, then it is not a
+		utki::assert(!args.empty(), SL); // if there are no arguments, then it is not a
 		// function call
 
 		auto evaled = this->eval(args);
@@ -576,7 +576,7 @@ tml::forest_ext interpreter::eval(
 					// do not add in case name already exists
 					// NOLINTNEXTLINE(bugprone-empty-catch)
 				} catch (exception&) {
-					ASSERT(false)
+					utki::assert(false, SL);
 				}
 
 				output = this->eval(*v.value);
@@ -588,7 +588,7 @@ tml::forest_ext interpreter::eval(
 					throw exception(std::string("function/macro '") + i->value.string + "' not found");
 				}
 
-				ASSERT(func_i->second)
+				utki::assert(func_i->second, SL);
 
 				output = func_i->second(i->children);
 
